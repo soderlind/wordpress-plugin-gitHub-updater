@@ -3,6 +3,8 @@ namespace Soderlind\WordPress;
 
 use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
 
+defined( 'ABSPATH' ) || exit;
+
 /**
  * Generic WordPress Plugin GitHub Updater
  * 
@@ -14,6 +16,48 @@ use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
  * @version 1.0.0
  * @author Per Soderlind
  * @license GPL-2.0+
+ */
+class GitHubUpdater {
+	/**
+	 * Initialize the GitHub update checker.
+	 *
+	 * @param string $github_url Full GitHub repository URL.
+	 * @param string $plugin_file Absolute path to the main plugin file.
+	 * @param string $plugin_slug Plugin slug used by WordPress.
+	 * @param string $name_regex Optional regex to filter release assets.
+	 * @param string $branch Branch to track.
+	 */
+	public static function init(
+		string $github_url,
+		string $plugin_file,
+		string $plugin_slug,
+		string $name_regex = '',
+		string $branch = 'main'
+	): void {
+		add_action( 'init', static function () use ($github_url, $plugin_file, $plugin_slug, $name_regex, $branch): void {
+			try {
+				if ( ! class_exists( PucFactory::class) ) {
+					throw new \RuntimeException( 'Missing dependency yahnis-elsts/plugin-update-checker. Run composer install --no-dev.' );
+				}
+
+				$checker = PucFactory::buildUpdateChecker( $github_url, $plugin_file, $plugin_slug );
+				$checker->setBranch( $branch );
+
+				if ( '' !== $name_regex ) {
+					$checker->getVcsApi()->enableReleaseAssets( $name_regex );
+				}
+			} catch (\Throwable $e) {
+				if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+					// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+					error_log( 'GitHubUpdater (' . $plugin_slug . '): ' . $e->getMessage() );
+				}
+			}
+		} );
+	}
+}
+
+/**
+ * Backwards-compatible wrapper around GitHubUpdater::init().
  */
 class GitHub_Plugin_Updater {
 	/**
@@ -66,43 +110,47 @@ class GitHub_Plugin_Updater {
 			}
 		}
 
-		$this->github_url            = $config[ 'github_url' ];
-		$this->plugin_file           = $config[ 'plugin_file' ];
-		$this->plugin_slug           = $config[ 'plugin_slug' ];
-		$this->branch                = isset( $config[ 'branch' ] ) ? $config[ 'branch' ] : 'main';
-		$this->name_regex            = isset( $config[ 'name_regex' ] ) ? $config[ 'name_regex' ] : '';
+		$this->github_url            = (string) $config[ 'github_url' ];
+		$this->plugin_file           = (string) $config[ 'plugin_file' ];
+		$this->plugin_slug           = (string) $config[ 'plugin_slug' ];
+		$this->branch                = isset( $config[ 'branch' ] ) ? (string) $config[ 'branch' ] : 'main';
+		$this->name_regex            = isset( $config[ 'name_regex' ] ) ? (string) $config[ 'name_regex' ] : '';
 		$this->enable_release_assets = isset( $config[ 'enable_release_assets' ] )
-			? $config[ 'enable_release_assets' ]
+			? (bool) $config[ 'enable_release_assets' ]
 			: ! empty( $this->name_regex );
 
-		// Initialize the updater
-		add_action( 'init', array( $this, 'setup_updater' ) );
+		if ( ! $this->enable_release_assets ) {
+			$this->name_regex = '';
+		}
+
+		self::init(
+			$this->github_url,
+			$this->plugin_file,
+			$this->plugin_slug,
+			$this->name_regex,
+			$this->branch
+		);
 	}
 
 	/**
-	 * Set up the update checker using GitHub integration
+	 * Initialize the update checker via the canonical static API.
+	 *
+	 * @param string $github_url Full GitHub repository URL.
+	 * @param string $plugin_file Absolute path to the main plugin file.
+	 * @param string $plugin_slug Plugin slug used by WordPress.
+	 * @param string $name_regex Optional regex to filter release assets.
+	 * @param string $branch Branch to track.
+	 *
+	 * @return void
 	 */
-	public function setup_updater() {
-		try {
-			$update_checker = PucFactory::buildUpdateChecker(
-				$this->github_url,
-				$this->plugin_file,
-				$this->plugin_slug
-			);
-
-			$update_checker->setBranch( $this->branch );
-
-			// Enable release assets if configured
-			if ( $this->enable_release_assets && ! empty( $this->name_regex ) ) {
-				$update_checker->getVcsApi()->enableReleaseAssets( $this->name_regex );
-			}
-
-		} catch (\Exception $e) {
-			// Log error if WordPress debug is enabled
-			if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-				error_log( 'GitHub Plugin Updater Error: ' . $e->getMessage() );
-			}
-		}
+	public static function init( $github_url, $plugin_file, $plugin_slug, $name_regex = '', $branch = 'main' ) {
+		GitHubUpdater::init(
+			(string) $github_url,
+			(string) $plugin_file,
+			(string) $plugin_slug,
+			(string) $name_regex,
+			(string) $branch
+		);
 	}
 
 	/**
