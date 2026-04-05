@@ -16,7 +16,7 @@ use YahnisElsts\PluginUpdateChecker\v5\PucFactory;
 defined( 'ABSPATH' ) || exit;
 
 // Prevent conflicts when multiple plugins bundle this library.
-if ( class_exists( GitHubUpdater::class ) ) {
+if ( class_exists( GitHubUpdater::class) ) {
 	return;
 }
 
@@ -51,9 +51,9 @@ class GitHubUpdater {
 	): void {
 		add_action(
 			'init',
-			static function () use ( $github_url, $plugin_file, $plugin_slug, $name_regex, $branch, $check_period, $auth_token ): void {
+			static function () use ($github_url, $plugin_file, $plugin_slug, $name_regex, $branch, $check_period, $auth_token): void {
 				try {
-					if ( ! class_exists( PucFactory::class ) ) {
+					if ( ! class_exists( PucFactory::class) ) {
 						throw new \RuntimeException( 'Missing dependency yahnis-elsts/plugin-update-checker. Run composer install --no-dev.' );
 					}
 
@@ -71,7 +71,7 @@ class GitHubUpdater {
 					// This reduces GitHub API calls significantly for plugins with known updates.
 					if ( isset( $checker->scheduler ) ) {
 						$checker->scheduler->throttleRedundantChecks = true;
-						$checker->scheduler->throttledCheckPeriod   = 72; // Hours when update is known.
+						$checker->scheduler->throttledCheckPeriod    = 72; // Hours when update is known.
 					}
 
 					// Set GitHub authentication token if provided.
@@ -89,19 +89,19 @@ class GitHubUpdater {
 					add_action(
 						'puc_api_error',
 						static function ( $error, $response, $url, $slug ) use ( $plugin_slug ): void {
-							if ( $slug !== $plugin_slug ) {
-								return;
-							}
-							if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-								$message = is_wp_error( $error ) ? $error->get_error_message() : 'Unknown API error';
-								// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
-								error_log( sprintf( 'GitHubUpdater (%s): API error - %s (URL: %s)', $plugin_slug, $message, $url ) );
-							}
-						},
+						if ( $slug !== $plugin_slug ) {
+							return;
+						}
+						if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+							$message = is_wp_error( $error ) ? $error->get_error_message() : 'Unknown API error';
+							// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+							error_log( sprintf( 'GitHubUpdater (%s): API error - %s (URL: %s)', $plugin_slug, $message, $url ) );
+						}
+					},
 						10,
 						4
 					);
-				} catch ( \Throwable $e ) {
+				} catch (\Throwable $e) {
 					if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
 						// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
 						error_log( 'GitHubUpdater (' . $plugin_slug . '): ' . $e->getMessage() );

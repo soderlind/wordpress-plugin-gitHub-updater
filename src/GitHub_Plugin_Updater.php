@@ -14,7 +14,7 @@ namespace Soderlind\WordPress;
 defined( 'ABSPATH' ) || exit;
 
 // Prevent conflicts when multiple plugins bundle this library.
-if ( class_exists( GitHub_Plugin_Updater::class ) ) {
+if ( class_exists( GitHub_Plugin_Updater::class) ) {
 	return;
 }
 
@@ -105,15 +105,15 @@ class GitHub_Plugin_Updater {
 			}
 		}
 
-		$this->github_url            = (string) $config['github_url'];
-		$this->plugin_file           = (string) $config['plugin_file'];
-		$this->plugin_slug           = (string) $config['plugin_slug'];
-		$this->branch                = isset( $config['branch'] ) ? (string) $config['branch'] : 'main';
-		$this->name_regex            = isset( $config['name_regex'] ) ? (string) $config['name_regex'] : '';
-		$this->check_period          = isset( $config['check_period'] ) ? (int) $config['check_period'] : 6;
-		$this->auth_token            = isset( $config['auth_token'] ) ? (string) $config['auth_token'] : '';
-		$this->enable_release_assets = isset( $config['enable_release_assets'] )
-			? (bool) $config['enable_release_assets']
+		$this->github_url            = (string) $config[ 'github_url' ];
+		$this->plugin_file           = (string) $config[ 'plugin_file' ];
+		$this->plugin_slug           = (string) $config[ 'plugin_slug' ];
+		$this->branch                = isset( $config[ 'branch' ] ) ? (string) $config[ 'branch' ] : 'main';
+		$this->name_regex            = isset( $config[ 'name_regex' ] ) ? (string) $config[ 'name_regex' ] : '';
+		$this->check_period          = isset( $config[ 'check_period' ] ) ? (int) $config[ 'check_period' ] : 6;
+		$this->auth_token            = isset( $config[ 'auth_token' ] ) ? (string) $config[ 'auth_token' ] : '';
+		$this->enable_release_assets = isset( $config[ 'enable_release_assets' ] )
+			? (bool) $config[ 'enable_release_assets' ]
 			: ! empty( $this->name_regex );
 
 		if ( ! $this->enable_release_assets ) {
