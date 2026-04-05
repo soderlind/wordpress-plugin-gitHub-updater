@@ -4,7 +4,7 @@
  *
  * @package Soderlind\WordPress
  * @link    https://github.com/soderlind/wordpress-plugin-github-updater
- * @version 2.0.0
+ * @version 2.0.1
  * @author  Per Soderlind
  * @license GPL-2.0-or-later
  */
@@ -12,6 +12,11 @@
 namespace Soderlind\WordPress;
 
 defined( 'ABSPATH' ) || exit;
+
+// Prevent conflicts when multiple plugins bundle this library.
+if ( class_exists( GitHub_Plugin_Updater::class ) ) {
+	return;
+}
 
 /**
  * Backwards-compatible wrapper around GitHubUpdater::init().
