@@ -1,0 +1,24 @@
+# Export-ignore: exclude from Composer packages / releases
+.git* export-ignore
+.github/ export-ignore
+.vscode/ export-ignore
+tests/ export-ignore
+docs/ export-ignore
+
+# Workflow templates (kept for reference, not for library users)
+manually-build-zip.yml export-ignore
+on-release-add.zip.yml export-ignore
+
+# Dev files
+phpunit.xml export-ignore
+phpunit.xml.dist export-ignore
+phpcs.xml export-ignore
+.editorconfig export-ignore
+CHANGELOG.md export-ignore
+
+# Normalize line endings
+* text=auto
+*.php text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
